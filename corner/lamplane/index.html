@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172f33"><title>灯归巷 · 女巫的散步</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#142b2e;color:#fff5dc;font:17px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:20px clamp(12px,4vw,50px) 32px}header,.line,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:14px}h1,h2{font-family:"Songti SC",SimSun,serif;margin:0;letter-spacing:.1em}h1{font-size:clamp(25px,4vw,40px)}h2{font-size:clamp(22px,3vw,32px)}#day{color:#ead5a3;font-size:15px}.picture{position:relative;overflow:hidden;border-radius:18px 18px 0 0;background:#a4c5bc;border:1px solid #81998b}canvas{width:100%;display:block;aspect-ratio:2/1}.pin{position:absolute;transform:translate(-50%,-50%);border-radius:30px;padding:5px 12px;color:#fff6dd;background:#24413bee;border:1px solid #f4da9e;min-height:40px;font-size:15px;box-shadow:0 2px 9px #233a3566}.pin[aria-pressed=true]{background:#f3dfb3;color:#263d36}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #eb923f;outline-offset:3px}.panel{border:1px solid #c6bb9d;border-radius:0 0 18px 18px;background:#f5edda;color:#263632;padding:clamp(18px,3vw,34px)}p{margin:8px 0 18px;max-width:45em;min-height:2em}.actions{gap:8px}.action{color:#293d35;background:#fff9e9;border:1px solid #a69675;border-radius:8px;padding:8px 14px}.action:first-child{background:#34594e;color:#fff7df;border-color:#34594e}.action:hover{filter:brightness(.94)}footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;color:#bdd0c5;font-size:14px}footer button{color:#eddfbd;border:0;background:transparent;text-decoration:underline;padding:8px}.magic{pointer-events:none;position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,transparent 38%,#fff5b4 49.6%,white 50%,#ffe49b 50.4%,transparent 62%)}.cast{animation:door .85s ease-out}@keyframes door{40%{opacity:.95}100%{opacity:0;transform:scaleX(2)}}@media(prefers-reduced-motion:reduce){.cast{animation:none}}@media(max-width:520px){main{padding:12px 8px}.panel{padding:17px}.pin{font-size:14px;padding:3px 9px}.actions{gap:6px}.action{font-size:15px}header{padding:0 5px}}
+</style><main><header><h1>灯归巷</h1><span id="day"></span></header>
+<section class="picture" aria-label="街景"><canvas id="art" width="1200" height="600" aria-label="灯归巷街景插画"></canvas><div id="pins"></div><div id="light" class="magic"></div></section>
+<section class="panel"><div aria-live="polite"><h2 id="title"></h2><p id="story"></p></div><div class="actions" id="actions"></div></section>
+<footer><span id="save"></span><button id="restart">重新开始</button></footer></main>
+<script>
+// Original canvas illustration for the witch's street. Coordinates are on a 1000 × 500 artboard.
+function drawStreet(canvas, { day = 1, rescued = false, home = false } = {}) {
+  const c = canvas.getContext("2d");
+  if (!c) return;
+  const width = Math.max(800, Math.round((canvas.clientWidth || 1000) * Math.min(window.devicePixelRatio || 1, 2)));
+  canvas.width = width;
+  canvas.height = Math.round(width / 2);
+  c.scale(canvas.width / 1000, canvas.height / 500);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  let seed = 83912;
+  const rand = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
+  const choose = list => list[Math.floor(rand() * list.length)];
+  const ink = "#493e43";
+  function path(d, color, edge, weight = 2) {
+    const p = new Path2D(d);
+    if (color) { c.fillStyle = color; c.fill(p); }
+    if (edge) { c.strokeStyle = edge; c.lineWidth = weight; c.stroke(p); }
+  }
+  function rect(x,y,w,h,color) { c.fillStyle = color; c.fillRect(x,y,w,h); }
+  function oval(x,y,rx,ry,color,angle = 0) {
+    c.fillStyle = color; c.beginPath(); c.ellipse(x,y,rx,ry,angle,0,Math.PI*2); c.fill();
+  }
+  function group(x,y,scale,draw) { c.save(); c.translate(x,y); c.scale(scale,scale); draw(); c.restore(); }
+  function wash(top,bottom,height=500) {
+    const g = c.createLinearGradient(0,0,0,height); g.addColorStop(0,top); g.addColorStop(1,bottom); return g;
+  }
+  function flowers(x,y,s) {
+    group(x,y,s,() => {
+      rect(-22,0,44,7,"#ae654f");
+      path("M-20 7H20L16 18H-16Z","#874f42");
+      for (let i=0;i<34;i++) {
+        const lx=(rand()-.5)*42, ly=-rand()*10;
+        oval(lx,ly,3+rand()*3,2.7,choose(["#536747","#76854e","#939357"]),rand()*2);
+        if(i%3===0) oval(lx,ly-2,2.2,2.1,choose(["#de735f","#f9c688","#f09d7f"]));
+      }
+    });
+  }
+  function cat(x,y,s,sleep) {
+    group(x,y,s,() => {
+      oval(0,1,20,3.6,"#40394250");
+      if(sleep) {
+        oval(0,-5,17,7,"#ac673b"); oval(-10,-8,8,6,"#d39150");
+        path("M-17 -9L-18 -16L-12 -12L-8 -15L-6 -9Z","#be7e47");
+        path("M12 -8Q27 4 5 -1",null,"#835433",4);
+        path("M-15 -8Q-13 -6 -11 -8",null,ink,1);
+      } else {
+        path("M4 -1Q25 -1 19 -16Q17 -20 15 -17Q21 -5 7 -6",null,"#925637",5);
+        oval(0,-9,8,11,"#bc7544"); oval(-2,-20,8,7,"#cf8a4e");
+        path("M-9 -20L-11 -31L-4 -25L1 -25L6 -30L6 -20Z","#c18248");
+        oval(-5,-19,1.2,1.3,ink); oval(1,-19,1.2,1.3,ink);
+        path("M-7 -11Q-2 -8 4 -11M-7 -6Q-1 -3 4 -6",null,"#875537",1.7);
+      }
+    });
+  }
+  function windowBox(x,y,w,h,flowersOn=true) {
+    group(x,y,1,() => {
+      path(`M-4 ${h+3}V8Q${w/2} -14 ${w+4} 8V${h+3}Z`,"#c6a87d");
+      path(`M0 ${h}V10Q${w/2} -8 ${w} 10V${h}Z`,"#6a6868",ink,2);
+      path(`M2 ${h-2}V12Q${w/2} -3 ${w-2} 12V${h-2}Z`,"#a8bbb1");
+      path(`M2 12Q${w/2} -2 ${w-2} 12Q${w-4} 31 ${w-9} 32L${w-3} ${h-3}H${w-11}L${w-14} 27Q${w/2} 16 5 30L9 ${h-3}H2Z`,"#f2d9a8");
+      rect(w/2-1,5,2.5,h-5,"#746352"); rect(0,h*.48,w,2.5,"#796957");
+      rect(-5,h,w+10,4,"#887961"); if(flowersOn) flowers(w/2,h+1,.82);
+    });
+  }
+  function roof(x,y,w,h,palette) {
+    group(x,y,1,() => {
+      const d=`M-10 ${h}L22 3L${w*.68} 0L${w+12} ${h}Z`;
+      path(d,palette[0],ink,2);
+      c.save(); c.clip(new Path2D(d));
+      for(let row=0;row<h/7+1;row++) {
+        const y=row*8;
+        for(let j=-1;j<w/16+3;j++) {
+          const x=j*16+(row%2)*8;
+          path(`M${x} ${y}l-3 6q6 5 15 1l4 -7Z`,choose(palette));
+        }
+      }
+      c.restore(); rect(-9,h,w+19,5,"#665858"); rect(-6,h+5,w+13,3,"#bba386");
+    });
+  }
+  function house(x,y,w,shell,shade,roofColors,count) {
+    const eave=y+62;
+    rect(x,y+40,w,363-y-40,shell);
+    path(`M${x+w-22} ${y+50}L${x+w} ${y+38}V363H${x+w-22}Z`,shade);
+    for(let i=0;i<60;i++) {
+      const bx=x+rand()*(w-12), by=eave+rand()*(348-eave);
+      rect(bx,by,3+rand()*10,1.2,"#896c5425");
+    }
+    roof(x,y,w,62,roofColors);
+    rect(x,eave+10,w,4,shade);
+    for(let i=0;i<count;i++) {
+      const wx=x+(i+.5)*(w-15)/count-13;
+      windowBox(wx,eave+22,27,46,i%2===0);
+    }
+  }
+  function leaves(x,y,rx,ry,count,palette) {
+    for(let i=0;i<count;i++){
+      const a=rand()*Math.PI*2, r=Math.sqrt(rand());
+      oval(x+Math.cos(a)*r*rx,y+Math.sin(a)*r*ry,4+rand()*9,2+rand()*5,choose(palette),a*.45);
+    }
+  }
+  function sky() {
+    rect(0,0,1000,500,wash(day===2?"#89c3c9":"#a9c8c4",day===2?"#f9dfaf":"#f6dba7",275));
+    oval(day===2?714:316,64,27,27,"#fff1bd");
+    for(const [x,y,s] of [[109,39,.9],[472,45,1.3],[825,51,.9]]) group(x,y,s,()=>{
+      path("M-50 13Q-45 5 -32 6Q-27 -5 -13 -1Q0 -20 16 -3Q30 -5 36 5Q51 4 59 13Z","#f8e9c8");
+    });
+    path("M0 185Q102 80 168 137Q232 70 314 136Q407 72 485 138Q589 45 683 136Q808 60 911 126L1000 87V230H0Z","#9cac9d");
+    path("M0 200Q148 110 250 179Q359 107 486 177Q603 95 703 167Q814 108 1000 162V242H0Z","#799583");
+    for(const [x,y] of [[351,58],[366,51],[625,65],[634,67]]) path(`M${x} ${y}q4 -2 7 3q3 -4 7 -4`,null,"#738381",1.3);
+  }
+  function street() {
+    sky();
+    // A bell tower and a small flag peek above the roofs.
+    rect(629,74,29,103,"#ebcea0"); path("M625 76L643 30L661 76Z","#687974",ink,1.4);
+    path("M643 35V17l16 5l-16 3",null,"#886754",1.7);
+    oval(643,91,8,8,"#fff0c6"); path("M643 85v6l4 2",null,"#756a56",1.5);
+    rect(0,350,1000,150,"#b8a991");
+    house(-35,93,121,"#c39a75","#b58b6a",["#726d71","#80777a","#655f67"],2);
+    house(68,83,229,"#e5bc89","#d0a078",["#a86958","#ba7a62","#996054","#c1836c"],4);
+    house(305,103,81,"#b2b9a2","#93a18e",["#63777a","#788586","#87958c"],1);
+    house(375,101,198,"#ebd3a6","#ceb78f",["#778588","#67777c","#849292"],3);
+    house(575,132,90,"#d2a18a","#c18c79",["#93716c","#ad8377","#8b6c69"],2);
+    house(672,74,235,"#ebc99b","#cfab86",["#627878","#77908b","#536a70","#8a9b8f"],4);
+    house(906,98,126,"#dcb28c","#bd967b",["#946b62","#a77868","#9b7466"],2);
+    // Distinct facades: striped bakery canopy, shuttered old door, green tailor's window.
+    rect(74,235,215,120,"#9a5147"); rect(82,240,199,17,"#824a42");
+    rect(85,265,116,73,"#5e6863"); rect(210,263,56,88,"#5d5348");
+    rect(217,269,41,48,"#9bafa1"); rect(216,322,43,22,"#8c624c");
+    for(let i=0;i<10;i++) {
+      const x=73+i*21;
+      path(`M${x+8} 253h21l-4 21q-10 8 -23 0Z`,i%2?"#f2deb5":"#b9705c",null);
+    }
+    for(let i=0;i<10;i++) {
+      const x=92+(i%5)*20,y=310+Math.floor(i/5)*15;
+      oval(x,y,9,5,"#d89d5a",-.2); path(`M${x-4} ${y-2}l3 -2m1 3l3 -3`,null,"#f2c586",1.5);
+    }
+    rect(86,315,112,3,"#886d51"); rect(139,278,4,62,"#885f50"); rect(82,338,121,7,"#a66e56");
+    c.textAlign="center"; c.fillStyle="#ffe4b3"; c.font="bold 12px serif"; c.fillText("· 麦 穗 面 包 ·",181,250);
+    rect(386,246,175,108,"#a99879"); rect(394,252,54,82,"#809287");
+    for(let x=399;x<446;x+=7) rect(x,255,2,76,"#657a73");
+    path("M458 353V272Q477 243 500 270V353Z","#8e795e",ink,2);
+    path("M463 351V274Q481 249 496 273V351Z","#71877c");
+    rect(469,279,21,30,"#a6aba0"); oval(490,321,2,2,"#d0ac67");
+    rect(512,259,40,65,"#849687"); rect(516,270,31,45,"#c7c8ad");
+    path("M518 270l28 41m-27 -21l15 23",null,"#e6d9b841",2);
+    rect(680,225,218,133,"#497268"); rect(687,231,204,21,"#3d625c");
+    c.font="bold 13px serif"; c.fillStyle="#f3dba9"; c.fillText("✧   银 针 裁 缝   ✧",790,246);
+    rect(690,260,53,88,"#314f4f"); rect(696,265,40,51,"#91a99b");
+    rect(750,260,137,77,"#364c53"); rect(756,266,124,66,wash("#809899","#a5b3a2",400));
+    path("M754 264h32q-5 26 -24 37l10 30h-18Zm127 0h-28q5 23 19 34l-7 32h16Z","#d4ae80");
+    path("M756 323q27 -12 52 -6q24 5 64 0l9 13h-125Z","#51576f");
+    path("M761 325q27 -6 46 -4t60 -1",null,"#7b7790",2);
+    if(rescued) cat(821,320,1.05,day===2);
+    rect(749,333,139,6,"#b39972"); rect(817,263,3,44,"#718077");
+    for(const x of [669,903]) flowers(x,337,.8);
+    // The pale curbstone separates the narrow pavement from the cobbled street.
+    rect(0,355,1000,21,"#c7bba2"); rect(0,371,1000,6,"#9e9987"); rect(0,377,1000,4,"#e6d5b5");
+    for(let y=385,row=0;y<503;row++) {
+      const step=7+(y-381)*.1, w=step*2.9;
+      for(let x=-w+(row%2)*w*.5;x<1003;x+=w) {
+        const left=x+rand()*3, top=y+rand()*2;
+        path(`M${left+3} ${top}q${w/2} -3 ${w-4} -1l2 ${step-4}q-${w/2} 3 -${w-3} 1Z`,
+          choose(["#c4b69d","#cabea5","#bdb198","#b9ab96","#d3c4ab"]));
+      } y+=step;
+    }
+    if(!rescued) cat(482,358,1.16,false);
+    // Tree framing, dappled leaves, and hanging streetlights.
+    for(const [x,flip] of [[-4,1],[1009,-1]]) {
+      c.save(); c.translate(x,0); c.scale(flip,1);
+      path("M0 390Q29 321 20 210Q18 151 63 93Q85 53 169 34L164 28Q76 46 49 71L76 5L60 4Q34 83 10 107L0 72Z","#645647");
+      path("M5 332Q25 236 15 191Q37 103 84 67",null,"#947958",3.5);
+      for(const [lx,ly,rx,ry] of [[24,34,102,55],[88,20,104,46],[4,81,76,44],[157,3,73,32]]) {
+        leaves(lx,ly,rx,ry,145,["#4c6655","#60785a","#71845d","#8a9567","#9ca071"]);
+      }
+      c.restore();
+    }
+    for(const [x,s] of [[337,.8],[922,1]]) group(x,368,s,()=>{
+      oval(0,1,10,3,"#817968"); rect(-3,-115,6,115,"#4e5954"); rect(-7,-8,14,8,"#505951");
+      path("M-7 -114l-5 -20h24l-5 20Z","#efd6a1","#505951",2.4);
+      path("M-14 -136l14 -11l14 11Z","#58645d"); rect(-2,-151,4,9,"#58645d");
+    });
+    for(const [x,y,s] of [[53,364,1.25],[303,357,.95],[890,360,.95]]) flowers(x,y,s);
+  }
+  function kitchen() {
+    rect(0,0,1000,500,wash("#786557","#c19d77"));
+    for(let x=0;x<1000;x+=50) { rect(x,0,2,430,"#a48c7040"); rect(x+4,0,1,430,"#d7b58025"); }
+    rect(300,36,390,282,"#6b5847"); rect(309,42,373,269,"#ede0bb");
+    c.save(); c.beginPath(); c.rect(320,53,351,248); c.clip();
+    c.translate(320,52); c.scale(.72,.72); sky();
+    house(-15,133,205,"#ebc59b","#cba77f",["#a47764","#b38770","#966d61"],3);
+    house(220,156,150,"#e4c4a4","#cab18d",["#738585","#82918c"],2);
+    leaves(468,98,75,58,200,["#718461","#9fa877","#879968"]);
+    c.restore();
+    rect(490,50,10,254,"#f2deaf"); rect(319,155,353,9,"#e8cfa0"); rect(291,308,411,12,"#ac8662");
+    path("M291 33h80q-4 62 -31 114l16 142l-54 15Z","#dbc1a3");
+    path("M703 33h-81q8 79 40 121l-20 140l60 10Z","#cfb297");
+    for(const x of [305,316,332,666,683]) path(`M${x} 42q10 47 0 91`,null,"#ad917f",2);
+    rect(45,183,177,10,"#6f5749"); rect(71,194,8,18,"#72594a"); rect(192,194,8,18,"#72594a");
+    for(let i=0;i<5;i++){
+      const x=65+i*32;
+      path(`M${x} 181v-29q0 -5 5 -6v-6h11v6q6 3 6 8v27Z`,choose(["#82988a","#a88365","#c5ae85"]),"#67574a",1.5);
+      rect(x+5,137,11,4,"#674f40"); rect(x+3,161,16,8,"#e2cda4");
+    }
+    flowers(405,303,1.05);
+    rect(0,354,1000,146,"#9a7056"); rect(0,353,1000,9,"#c0956a");
+    for(let i=0;i<70;i++){const x=rand()*1000,y=361+rand()*140; path(`M${x} ${y}q25 -2 52 0`,null,"#71503f36",1.5);}
+    oval(516,390,65,8,"#6e54453a");
+    oval(516,382,55,9,"#dfcfaa"); path("M485 344h56q0 30 -13 35h-26q-15 -6 -17 -35Z","#7e9e95","#535e55",2);
+    path("M542 349q25 -6 15 11q-5 9 -18 8",null,"#8faea2",5); oval(513,344,27,5,"#e8dab9"); oval(513,345,23,3,"#916849");
+    path("M506 333q-9 -13 1 -24m12 24q9 -11 1 -22",null,"#eadac268",2);
+    const glow=c.createRadialGradient(779,246,9,779,246,135);
+    glow.addColorStop(0,"#ffe7a19c"); glow.addColorStop(1,"#ffe5a100"); rect(630,94,300,300,glow);
+    rect(774,264,9,82,"#826543"); oval(779,348,36,6,"#71593d");
+    path("M751 204q27 -10 55 0l20 56q-47 13 -96 -1Z","#efd39a","#856e54",2);
+    for(let x=749;x<=811;x+=15) path(`M${x} 256l${(779-x)*.4} -49`,null,"#d4af7e",2);
+    path("M800 266v29",null,"#70583c",1.4); oval(800,297,2.4,3.4,"#bb9162");
+  }
+  if (home) kitchen(); else street();
+  // Subtle flecks of paper tooth unify the opaque gouache shapes.
+  for(let i=0;i<5600;i++) {
+    const x=rand()*1000,y=rand()*500;
+    rect(x,y,rand()*1.8+.25,rand()*1.1+.2,i%3?"#fff5d112":"#57483d14");
+  }
+}
+
+</script><script>
+const el=id=>document.getElementById(id), key='lira.lamplane.v1';
+const fresh=()=>({scene:'street',day:1,known:false,following:false,rescued:false,pie:false});
+let s=fresh();
+const places=['street','bakery','old','tailor','spell','home','thanks','pet','end'];
+try{let v=JSON.parse(localStorage.getItem(key));if(v&&places.includes(v.scene)&&[1,2].includes(v.day)&&['known','following','rescued','pie'].every(k=>typeof v[k]==='boolean'))s=v}catch{}
+function go(scene,changes={}){Object.assign(s,changes,{scene});render()}
+function shine(){let l=el('light');l.classList.remove('cast');void l.offsetWidth;l.classList.add('cast')}
+function action(label,fn){let b=document.createElement('button');b.className='action';b.textContent=label;b.onclick=fn;el('actions').append(b)}
+function render(){
+ const home=['home','end'].includes(s.scene), d=s.day;
+ el('day').textContent=d===1?'第一次散步 · 星期五傍晚':'第二次散步 · 星期六清晨';
+ drawStreet(el('art'),{day:d,rescued:s.rescued,home});
+ el('art').setAttribute('aria-label',home?'女巫家里的厨房插画':'面包铺、旧店门和裁缝店的街景插画');
+ el('pins').replaceChildren();el('actions').replaceChildren();
+ if(!home&&s.scene!=='spell')for(const [label,id,x,y] of [['面包铺','bakery',18,85],['旧店门','old',48,85],['裁缝店','tailor',79,85]]){
+ let b=document.createElement('button');b.className='pin';b.textContent=label;b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-pressed',String(id===s.scene));b.onclick=()=>go(id);el('pins').append(b)}
+ const say=(title,body)=>{el('title').textContent=title;el('story').textContent=body};
+ const link=(name,scene,updates)=>action(name,()=>go(scene,updates));
+ const magic=()=>link('把手搭在门把上','spell');
+ switch(s.scene){
+ case 'street':say(d===1?'门外还有一点太阳':'喷泉边的第二个早晨',d===1?'面包师正在收遮阳篷。一枚玻璃珠从喷泉边滚过来，两个孩子追着它跑。旧店的台阶上，有一截尾巴轻轻动了一下。':'送奶车辗过石路。昨天收起来的遮阳篷又放下了，街坊们隔着街商量午饭。你有一早上的时间。');link('走到面包香里','bakery');magic();break;
+ case 'bakery':say('面包铺的窗台',s.pie?'老板看见你，指指窗边的小木牌。你的名字写在樱桃派旁边。':'“星期天聚餐，你还坐靠窗那桌吗？”老板把一颗烤裂的樱桃推回派皮里，“要我给你留一块吗？”');if(!s.pie)link('请他留一块','bakery',{pie:true});link('沿街再逛逛','street');magic();break;
+ case 'old':say('旧店的铜门把',s.rescued?'招牌摘下以后留下浅色的方印。台阶上有几枚干了的梅花脚印。':s.following?'猫在你掌心蹭了蹭，又挨着旧门蹲好。它的项圈上缝着一把小剪刀。':'一只猫对着紧闭的门小声叫。门上贴着搬店告示，落款画了一把小剪刀。猫闻了闻门缝，又坐了下来。');if(!s.rescued&&!s.following)link('蹲下，等它走近','old',{following:true});if(!s.known)link('去看看新店','tailor');magic();link('回街上','street');break;
+ case 'tailor':say('裁缝店的橱窗',s.rescued?(d===2?'猫占了整匹深蓝色好料子。裁缝把尺子挪到桌子另一头，还替它把快滑下去的尾巴托了回来。':'裁缝把盛了温水的小碟放在案板底下。猫正忙着理胡须。'):s.known?'你记得这扇窗的暖光。旧店那扇门也可以通到这里。':'窗台上有一盏琥珀色的灯，灯下搁着空猫碗。裁缝抬头说：“我搬来三天了。那家伙，大概还记着老地方。”');if(!s.known)link('记住窗灯的颜色','tailor',{known:true});if(!s.rescued)link('去旧店门口','old');if(s.rescued&&d===2)link('用指节敲敲玻璃','pet');magic();break;
+ case 'spell':say('认路',s.following&&s.known?'铜把手在掌心里渐渐变暖。门缝深处亮着厨房的灯，旁边又亮起裁缝窗前的琥珀色。细小的爪子在门的另一面挠了两下。':'你摊开掌心，想起家里那盏绿罩灯。门缝底下亮起一线光。只要你愿意，推开任何一扇门都可以回家。');if(s.following&&s.known&&!s.rescued)action('为猫推开琥珀色的门',()=>{go('thanks',{rescued:true,following:false});shine()});action('推开通往厨房的门',()=>{go('home',{following:false});shine()});link('松开把手，留在街上','street');break;
+ case 'thanks':say('门后的人', '猫从门缝钻过去，尾巴碰响了裁缝桌上的顶针。“谢谢你带它回来。”他蹲下来，半天才笑了一声，“昨晚我在这儿等到两点，它的碗都没敢收。”');link('把门轻轻带上','street');magic();break;
+ case 'pet':say('玻璃另一边','猫只睁开一只眼。等你准备走了，它才慢吞吞把爪垫贴到你刚才敲过的地方。');link('隔着玻璃和它碰一下手','tailor');magic();break;
+ case 'home':say('绿罩灯下',d===1?'水壶还温着。街上的声音隔了一层玻璃，变得很轻。今晚要不要再出门，全看你自己。':'厨房里浮着烤面包的香味。你把钥匙放进碟子，窗外又传来一声自行车铃。');if(d===1)link('睡一觉，明早再出门','street',{day:2});else link('给这次散步画个句号','end');link('再出去看看','street');break;
+ case 'end':say('灯还亮着',s.rescued?'你记住了一扇新门。隔着整条街，一只猫也记住了你。':'厨房的窗子开着一条缝。街上的人忙着过日子，巷子随时等你回来。');link('再去街上走走','street');break;
+ }
+ try{localStorage.setItem(key,JSON.stringify(s));el('save').textContent='进度已保存在此浏览器'}catch{el('save').textContent='本次可继续游玩，关闭后可能无法续玩'}
+}
+el('restart').onclick=()=>{if(confirm('从第一次散步重新开始？当前试玩进度将被替换。')){s=fresh();render()}};render();
+</script></html>
