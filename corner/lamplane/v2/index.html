@@ -11,7 +11,26 @@ h1 small{font:14px Georgia,serif;letter-spacing:0;color:#d9c398}
 .rocking{animation:sway 2.8s ease-in-out}
 @keyframes sway{0%,100%{transform:none}25%{transform:scale(1.05) rotate(-2deg)}65%{transform:scale(1.025) rotate(1deg)}}
 @media(prefers-reduced-motion:reduce){.cat-walk,.rocking,.cloud-drift{animation:none}}
+
+.tools{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin:-3px 0 12px}.tools button,dialog button{min-height:44px;border:1px solid #a69b77;border-radius:.6rem;padding:4px 12px;background:#f5e9cc;color:#283e36;font-size:15px}.tools button:disabled{background:#d4dbc8}.tools #where{margin-right:auto;color:#efdfb8;font-size:15px}
+dialog{width:min(92vw,480px);max-height:90vh;overflow:auto;box-sizing:border-box;color:#33443b;background:#f5ebd2;border:2px solid #9e8660;border-radius:15px;padding:18px}dialog::backdrop{background:#112523bd}dialog header{margin:0}dialog h2{font-size:23px}
+.atlas{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px;position:relative;margin:18px 0 12px;isolation:isolate;text-align:center;font:16px/1.6 Georgia,serif}
+.shop,.house,.yard,.lane{position:relative;padding:9px 3px;color:#3e453a}
+.shop{margin:10px 2px 18px;background:#edd7af;border:1px solid #ba9c74;border-top:6px solid var(--roof);border-radius:5px 5px 2px 2px}
+.shop:after,.house:before,.yard:before{content:"";position:absolute;width:4px;height:18px;background:#ae9776;left:calc(50% - 2px)}
+.shop:after{top:100%}.house:before,.yard:before{bottom:100%}
+.lane{grid-column:1/-1;border-block:1px solid #b6a187;background:repeating-linear-gradient(85deg,#e3d4b8 0 26px,#cfbea0 26px 28px)}
+.house,.yard{grid-column:2;background:#ead5ac;border:1px solid #a99065;border-radius:6px;margin-top:18px}.yard{background:#d5dfbb;border-color:#9fa77c}
+.atlas [aria-current="location"]{outline:3px solid #41685b;outline-offset:1px;font-weight:bold}.atlas [aria-current="location"] span{display:block;font:12px/1.4 system-ui;color:#244d40}
+dialog p{min-height:0;margin:8px 0;font-size:15px}.atlas-hint{color:#596557}
 </style><main><header><h1>灯归巷 <small>v2</small></h1><span id="day"></span></header>
+<nav class="tools" aria-label="散步导航"><span id="where"></span><button id="showMap" aria-haspopup="dialog">街区地图</button><button id="quickHome"><span aria-hidden="true">⌂ </span><span id="homeLabel">回家</span></button></nav>
+<dialog id="mapSheet" aria-labelledby="mapTitle"><header><h2 id="mapTitle">灯归巷街区图</h2><button id="closeMap" autofocus>收起地图</button></header>
+<div class="atlas" aria-label="街区位置示意">
+<div class="shop" style="--roof:#a76654" data-site="bakery">面包铺</div><div class="shop" style="--roof:#788888" data-site="old">旧店门</div><div class="shop" style="--roof:#52776a" data-site="tailor">裁缝店</div>
+<div class="lane" data-site="street">灯归巷 · 石板路</div>
+<div class="house" data-site="home">女巫家<br>厨房</div><div class="yard" data-site="garden">后院<br>旧藤椅</div></div>
+<p>三家店沿街排开。从厨房前门上街，推开后门就到藤椅边。</p><p id="magicRoute" class="atlas-hint"></p></dialog>
 <section class="picture" aria-label="街景"><canvas id="art" width="1200" height="600" aria-label="灯归巷街景插画"></canvas><canvas id="visitor" width="1000" height="500" aria-hidden="true"></canvas><div id="pins"></div><div id="light" class="magic"></div></section>
 <section class="panel"><div aria-live="polite"><h2 id="title"></h2><p id="story"></p></div><div class="actions" id="actions"></div></section>
 <footer><span id="save"></span><button id="restart">重新开始</button></footer></main>
@@ -498,7 +517,31 @@ try{let v=JSON.parse(localStorage.getItem(key));if(v&&places.includes(v.scene)&&
 function go(scene,changes={}){Object.assign(s,changes,{scene});render()}
 function shine(){let l=el('light');l.classList.remove('cast');void l.offsetWidth;l.classList.add('cast')}
 function action(label,fn){let b=document.createElement('button');b.className='action';b.textContent=label;b.onclick=fn;el('actions').append(b)}
+const siteNames={street:'灯归巷',bakery:'面包铺',old:'旧店门',tailor:'裁缝店',home:'家里的厨房',garden:'后院'};
+function mapLocation(){
+ if(s.scene==='spell')return Object.hasOwn(siteNames,s.doorFrom)?s.doorFrom:'street';
+ return ({end:'home',chair:'garden',pet:'tailor',thanks:'tailor'})[s.scene] || s.scene;
+}
+function updateNavigation(){
+ const site=mapLocation();
+ el('where').textContent=siteNames[site]+(s.scene==='spell'?' · 门边':s.scene==='chair'?' · 藤椅':'');
+ el('quickHome').disabled=s.scene==='home';
+ el('homeLabel').textContent=s.scene==='home'?'已到家':'回家';
+ for(const cell of document.querySelectorAll('[data-site]')){
+   cell.removeAttribute('aria-current');
+   cell.querySelector('span')?.remove();
+   if(cell.dataset.site===site){
+     cell.setAttribute('aria-current','location');
+     const label=document.createElement('span');label.textContent='你在这里';cell.append(label);
+   }
+ }
+ el('magicRoute').textContent=s.known?'记得的门灯：绿罩灯通往厨房，琥珀灯通往裁缝店。':'记得的门灯：绿罩灯通往厨房。';
+}
+el('showMap').onclick=()=>el('mapSheet').showModal();
+el('closeMap').onclick=()=>el('mapSheet').close();
+el('quickHome').onclick=()=>{go('home');shine()};
 function render(){
+ updateNavigation();
  const home=['home','end'].includes(s.scene), d=s.day;
  el('day').textContent=d===1?'第一次散步 · 星期五傍晚':'第二次散步 · 星期六清晨';
  el('art').classList.remove('rocking');
@@ -510,7 +553,7 @@ function render(){
  const say=(title,body)=>{el('title').textContent=title;el('story').textContent=body};
  const link=(name,scene,updates)=>action(name,()=>go(scene,updates));
  if(s.scene==='tailor') link('回街上','street');
- const magic=()=>link('把手搭在门把上','spell');
+ const magic=()=>link('把手搭在门把上','spell',{doorFrom:mapLocation()});
  switch(s.scene){
  case 'street':say(d===1?'门外还有一点太阳':'喷泉边的第二个早晨',d===1?'面包师正在收遮阳篷。一枚玻璃珠从喷泉边滚过来，两个孩子追着它跑。旧店的台阶上，有一截尾巴轻轻动了一下。':'送奶车辗过石路。昨天收起来的遮阳篷又放下了，街坊们隔着街商量午饭。你有一早上的时间。');link('走到面包香里','bakery');magic();break;
  case 'bakery':say('面包铺的窗台',s.pie?'老板看见你，指指窗边的小木牌。你的名字写在樱桃派旁边。':'“星期天聚餐，你还坐靠窗那桌吗？”老板把一颗烤裂的樱桃推回派皮里，“要我给你留一块吗？”');if(!s.pie)link('请他留一块','bakery',{pie:true});link('沿街再逛逛','street');magic();break;
