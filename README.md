@@ -11,13 +11,9 @@
 | 内容 | 文件 |
 | --- | --- |
 | 首页 | `index.html` |
-| 思考与记录 | `thoughts/index.html` |
-| 重要经历 | `life/index.html` |
-| 作品 | `works/index.html` |
-| 阅读 | `reading/index.html` |
-| 观影 | `movies/index.html` |
-| 游戏 | `games/index.html` |
-| 小说 | `novels/index.html` |
+| 文章 | `thoughts/index.html` |
+| 记录 | `records/index.html` |
+| 角落 | `corner/index.html` |
 | 关于 | `about/index.html` |
 | 发布热力图脚本 | `assets/heatmap.js` |
 | 预生成的发布索引 | `assets/publications.json` |

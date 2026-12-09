@@ -6,13 +6,9 @@
 
 | 记录内容 | 分类目录 | 分类列表文件 |
 | --- | --- | --- |
-| 思考、随想、长文 | `thoughts` | `thoughts/index.html` |
-| 人生经历、旅行、重要时刻 | `life` | `life/index.html` |
-| 项目、创作、作品介绍 | `works` | `works/index.html` |
-| 读书记录 | `reading` | `reading/index.html` |
-| 电影、剧集记录 | `movies` | `movies/index.html` |
-| 游戏体验 | `games` | `games/index.html` |
-| 小说、故事、连载章节 | `novels` | `novels/index.html` |
+| 文章、随想、长文 | `thoughts` | `thoughts/index.html` |
+| 经历、阅读、观影、游戏、音乐专辑等记录 | `records` | `records/index.html` |
+| 原创游戏、小说和其他作品 | `corner` | `corner/index.html` |
 
 一篇记录需要完成三项变更：**创建正文文件 + 在分类列表里加上链接 + 重新生成发布索引**。首页已经链接到所有分类，无须每次手工改首页。
 
@@ -21,11 +17,11 @@
 1. 登录有仓库写权限的 GitHub 账号，打开 [仓库](https://github.com/tomyhometown/tomyhometown.github.io)。
 2. 确认当前分支是 `master`。按键盘上的 `.`，进入 GitHub 网页编辑器（github.dev），可以一次编辑并提交多个文件。
 3. 打开 `_templates/record.html.txt`，复制全部内容。
-4. 在目标分类下创建一个新文件。例如添加一篇读书记录时，创建 `reading/2026-09-18-book-notes/index.html`，粘贴模板内容。这里的日期和英文名称由你决定；建议使用小写英文字母、数字、短横线，之后尽量不改路径。
+4. 在目标分类下创建一个新文件。例如添加一篇读书记录时，创建 `records/2026-09-18-book-notes/index.html`，粘贴模板内容。这里的日期和英文名称由你决定；建议使用小写英文字母、数字、短横线，之后尽量不改路径。
 5. 按下一节替换模板中的内容。
-6. 在 `reading/index.html` 中添加这篇记录的入口，方法见第 4 节。
+6. 在 `records/index.html` 中添加这篇记录的入口，方法见第 4 节。
 7. 浏览器编辑器可以完成正文和分类入口，但 github.dev 不能运行生成脚本。正式提交前，还需在本地仓库运行第 7 节的索引命令，或交由已连接仓库且能执行脚本的助手完成。
-8. 核对正文、分类入口和 `assets/publications.json` 在同一次提交中。提交说明可以写 `docs(reading): add book notes`。
+8. 核对正文、分类入口和 `assets/publications.json` 在同一次提交中。提交说明可以写 `docs(records): add book notes`。
 9. 到仓库的 [Actions](https://github.com/tomyhometown/tomyhometown.github.io/actions) 查看对应提交的 `pages build and deployment`，成功后检查线上页面。
 
 若只使用 GitHub 普通网页的 Add file / Edit 按钮，可以保存草稿，但不要跳过索引生成就视为完整发布；否则正文可访问，首页统计却不会包含它。
@@ -42,9 +38,9 @@
 | --- | --- |
 | `<title>文章标题 · 此心安处</title>` | 浏览器标签页标题 |
 | `<meta name="description" content="一句话摘要">` | 文章的简短说明 |
-| `rel="canonical"` 所在行 | 正式网址，例如 `https://tomyhometown.github.io/reading/2026-09-18-book-notes/` |
-| 导航里的 `aria-current="page"` | 从“思考”链接移动到“阅读”链接；只能有一个当前分类 |
-| `<a class="back" href="/thoughts/">← 思考与记录</a>` | 改为 `<a class="back" href="/reading/">← 阅读</a>` |
+| `rel="canonical"` 所在行 | 正式网址，例如 `https://tomyhometown.github.io/records/2026-09-18-book-notes/` |
+| 导航里的 `aria-current="page"` | 从“文章”链接移动到“记录”链接；只能有一个当前分类 |
+| `<a class="back" href="/thoughts/">← 文章</a>` | 改为 `<a class="back" href="/records/">← 记录</a>` |
 | `<h1>文章标题</h1>` | 正文标题 |
 | `<time datetime="2026-09-18">2026-09-18</time>` | 日期，两处一起修改 |
 | 日期下方的“一句话摘要” | 页面上显示的摘要 |
@@ -80,7 +76,7 @@
 <article class="entry">
   <time datetime="2026-09-18">2026-09-18</time>
   <div>
-    <h2><a href="/reading/2026-09-18-book-notes/">这篇记录的标题</a></h2>
+    <h2><a href="/records/2026-09-18-book-notes/">这篇记录的标题</a></h2>
     <p>用一两句话介绍这篇记录。</p>
   </div>
 </article>
@@ -92,9 +88,9 @@
 - 链接必须和创建的目录一致，以 `/` 开头，以 `/` 结尾。
 - 正文和分类入口需要手动维护，不会自动同步。
 
-例如文件 `reading/2026-09-18-book-notes/index.html` 的网址是：
+例如文件 `records/2026-09-18-book-notes/index.html` 的网址是：
 
-`https://tomyhometown.github.io/reading/2026-09-18-book-notes/`
+`https://tomyhometown.github.io/records/2026-09-18-book-notes/`
 
 ## 5. 添加图片
 
@@ -148,9 +144,9 @@ git diff --check
 node scripts/build-publication-index.cjs
 node scripts/build-publication-index.cjs --check
 node --test tests/heatmap.test.cjs
-git add reading/2026-09-18-book-notes/index.html reading/index.html assets/publications.json
+git add records/2026-09-18-book-notes/index.html records/index.html assets/publications.json
 git diff --cached
-git commit -m "docs(reading): add book notes"
+git commit -m "docs(records): add book notes"
 git push origin master
 ```
 
@@ -173,11 +169,11 @@ git push origin master
 
 ## 9. 小说与发布统计
 
-小说入口是 `/novels/`，记录添加方式与其他分类相同。连载可以按章节创建独立页面，也可以将一部短篇放在一个页面。
+原创小说入口是 `/corner/`，记录添加方式与其他分类相同。连载可以按章节创建独立页面，也可以将一部短篇放在一个页面。
 
-首页的“发布统计”只读取 `assets/publications.json`。该文件由 `scripts/build-publication-index.cjs` 在发布时扫描八个分类页面里的 `article.entry`，再读取正文的 `.article-body` 并计算字数。它是生成物，不要手工填写，也不统计 Git 提交次数。
+首页的“发布统计”只读取 `assets/publications.json`。该文件由 `scripts/build-publication-index.cjs` 在发布时扫描三个栏目页面里的 `article.entry`，再读取正文的 `.article-body` 并计算字数。它是生成物，不要手工填写，也不统计 Git 提交次数。
 
-访客每次打开首页只需下载这一份小型索引，不再请求八个分类页和全部正文。新增、删除或修改正文后运行：
+访客每次打开首页只需下载这一份小型索引，不再请求三个栏目页和全部正文。新增、删除或修改正文后运行：
 
 ```bash
 node scripts/build-publication-index.cjs

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="一句话说明这件事为什么值得记录">
-  <link rel="canonical" href="https://tomyhometown.github.io/works/2026-09-20-project-name/">
+  <link rel="canonical" href="https://tomyhometown.github.io/corner/2026-09-20-project-name/">
   <link rel="alternate" type="application/atom+xml" title="此心安处" href="/atom.xml">
   <link rel="icon" type="image/jpeg" href="/assets/site-icon.jpg">
   <link rel="stylesheet" href="/assets/site.css">
@@ -13,7 +13,7 @@
   <meta property="og:site_name" content="此心安处">
   <meta property="og:title" content="作品名称 · 此心安处">
   <meta property="og:description" content="一句话说明这件事为什么值得记录">
-  <meta property="og:url" content="https://tomyhometown.github.io/works/2026-09-20-project-name/">
+  <meta property="og:url" content="https://tomyhometown.github.io/corner/2026-09-20-project-name/">
   <meta property="article:published_time" content="2026-09-20">
   <title>作品名称 · 此心安处</title>
 </head>
@@ -23,15 +23,16 @@
     <header>
       <a class="brand" href="/">此心安处</a>
       <nav aria-label="主导航">
-        <a href="/">首页</a><a href="/thoughts/">思考</a><a href="/life/">经历</a>
-        <a href="/works/" aria-current="page">作品</a><a href="/reading/">阅读</a>
-        <a href="/movies/">观影</a><a href="/games/">游戏手记</a><a href="/novels/">小说</a><a href="/corner/">角落</a>
+        <a href="/">首页</a>
+        <a href="/thoughts/">文章</a>
+        <a href="/records/">记录</a>
+        <a href="/corner/" aria-current="page">角落</a>
         <a href="/about/">关于</a>
       </nav>
     </header>
     <main id="main"><article>
       <div class="intro">
-        <a class="back" href="/works/">← 作品</a>
+        <a class="back" href="/corner/">← 角落</a>
         <h1>作品名称</h1>
         <p class="meta"><time datetime="2026-09-20">2026-09-20</time></p>
         <p>一句话说明这件事为什么值得记录。</p>
