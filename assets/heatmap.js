@@ -56,7 +56,7 @@
     if (!data || data.schemaVersion !== 1 || !Array.isArray(data.articles)) throw new Error('Invalid publication index');
     return data.articles.map(record => {
       if (!record || parseDay(record.date) === null || typeof record.title !== 'string' || !record.title.trim() ||
-          typeof record.url !== 'string' || !/^\/(thoughts|life|works|reading|movies|games|novels)\/.+\/$/.test(record.url) ||
+          typeof record.url !== 'string' || !/^\/(thoughts|life|works|reading|movies|games|novels|corner)\/.+\/$/.test(record.url) ||
           !Number.isInteger(record.words) || record.words < 0) throw new Error('Invalid publication record');
       return {date: record.date, title: record.title.trim(), url: record.url, words: record.words};
     });

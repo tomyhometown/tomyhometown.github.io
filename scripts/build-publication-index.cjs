@@ -7,7 +7,7 @@ const {countWords, parseDay} = require('../assets/heatmap.js');
 
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'assets/publications.json');
-const categories = ['thoughts', 'life', 'works', 'reading', 'movies', 'games', 'novels'];
+const categories = ['thoughts', 'life', 'works', 'reading', 'movies', 'games', 'novels', 'corner'];
 
 function decodeHtml(value) {
   const named = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' '};

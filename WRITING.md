@@ -175,9 +175,9 @@ git push origin master
 
 小说入口是 `/novels/`，记录添加方式与其他分类相同。连载可以按章节创建独立页面，也可以将一部短篇放在一个页面。
 
-首页的“发布统计”只读取 `assets/publications.json`。该文件由 `scripts/build-publication-index.cjs` 在发布时扫描七个分类页面里的 `article.entry`，再读取正文的 `.article-body` 并计算字数。它是生成物，不要手工填写，也不统计 Git 提交次数。
+首页的“发布统计”只读取 `assets/publications.json`。该文件由 `scripts/build-publication-index.cjs` 在发布时扫描八个分类页面里的 `article.entry`，再读取正文的 `.article-body` 并计算字数。它是生成物，不要手工填写，也不统计 Git 提交次数。
 
-访客每次打开首页只需下载这一份小型索引，不再请求七个分类页和全部正文。新增、删除或修改正文后运行：
+访客每次打开首页只需下载这一份小型索引，不再请求八个分类页和全部正文。新增、删除或修改正文后运行：
 
 ```bash
 node scripts/build-publication-index.cjs
